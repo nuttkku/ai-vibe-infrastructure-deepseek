@@ -1,6 +1,6 @@
-# M5 — Monitoring App: Infrastructure → Application (45 นาที)
+# 📊 M5 — Monitoring App: Infrastructure → Application (45 นาที)
 
-## เป้าหมาย
+## 🎯 เป้าหมาย
 ต่อยอดจากการ "สั่ง" อุปกรณ์ ไปเป็น "แอปพลิเคชัน" ที่คนอื่นใช้ได้: poller + API + dashboard + alert
 
 ```
@@ -9,7 +9,7 @@ CHR ──REST──▶ Poller (tools/monitor.py) ──▶ FastAPI (app/main.py
                      └─▶ data/metrics.csv  (เก็บย้อนหลัง)
 ```
 
-## 1. Poller แบบ CLI (10 นาที)
+## ⏱️ 1. Poller แบบ CLI (10 นาที)
 
 ```bash
 docker compose run --rm tools python tools/monitor.py --interval 5
@@ -24,7 +24,7 @@ Windows bonus — จำลองสายหลุดจริงผ่าน Q
 
 > CHR แบบไม่มี license จำกัด 1 Mbps ต่อ interface และไม่มี sensor อุณหภูมิ และ virtio NIC ไม่รายงาน link rate — temp และ util % จะว่าง เป็นเรื่องปกติ (บน CRS/router จริงจะมีค่า)
 
-## 2. Dashboard อ้างอิง (5 นาที)
+## 🖥️ 2. Dashboard อ้างอิง (5 นาที)
 
 ```bash
 docker compose up -d dashboard      # รันอยู่แล้วถ้าเคย docker compose up -d
@@ -32,7 +32,7 @@ docker compose logs -f dashboard
 ```
 เปิด http://localhost:8000 — KPI, port grid (คลิกเลือกพอร์ต), กราฟ throughput, alert list
 
-## 3. Lab 5.1 — Vibe-code ฟีเจอร์ของตัวเอง (25 นาที, เลือก 1–2 ข้อ)
+## ✨ 3. Lab 5.1 — Vibe-code ฟีเจอร์ของตัวเอง (25 นาที, เลือก 1–2 ข้อ)
 
 | ระดับ | Prompt ตั้งต้น |
 |---|---|
@@ -42,7 +42,16 @@ docker compose logs -f dashboard
 | กลาง | "เพิ่ม endpoint /metrics รูปแบบ Prometheus เพื่อให้ Grafana ดึงได้" |
 | ยาก | "ปุ่ม 'อธิบายสถานะ' ที่ส่ง snapshot ล่าสุดไปให้ DeepSeek API สรุปเป็นภาษาไทย (key ใน .env ชื่อ DEEPSEEK_API_KEY, base_url https://api.deepseek.com, ใช้ openai SDK)" |
 
-กติกา: dashboard เป็น **read-only** — ห้ามมีปุ่มที่แก้ config อุปกรณ์
+> [!WARNING]
+> 🚫 กติกา: dashboard เป็น **read-only** — ห้ามมีปุ่มที่แก้ config อุปกรณ์
 
-## 4. Demo (5 นาที)
+## 🎤 4. Demo (5 นาที)
 สุ่ม 2–3 กลุ่มโชว์ฟีเจอร์ + prompt ที่ใช้ + ปัญหาที่ AI ทำผิดแล้วแก้อย่างไร
+
+---
+
+<div align="center">
+
+[⬅️ 🔌 M4 MCP](M4-mcp-server.md) · [🏠 หน้าหลัก](../README.md) · [🎓 M6 Wrap-up ➡️](M6-wrapup.md)
+
+</div>

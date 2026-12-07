@@ -1,9 +1,9 @@
-# M1 — CHR Lab & Baseline (45 นาที)
+# 🛰️ M1 — CHR Lab & Baseline (45 นาที)
 
 **MikroTik CHR (Cloud Hosted Router)** คือ RouterOS v7 ตัวเต็มในรูปแบบ VM — เมนู REST API, bridge, VLAN, IP, DHCP เหมือน router จริง
 ใช้ฟรีโดยไม่มี license (จำกัดความเร็ว 1 Mbps ต่อ interface — พอสำหรับ lab ตั้งค่าและมอนิเตอร์)
 
-## Topology (ในเครื่องผู้เรียน)
+## 🗺️ Topology (ในเครื่องผู้เรียน)
 
 ```
  Windows / WSL2                                          Mac
@@ -19,7 +19,7 @@
 - **ether1 = management** อยู่นอก bridge และถูกป้องกันโดย `MT_MGMT_INTERFACES` → AI แก้ไม่ได้ เปิด vlan-filtering แล้วไม่หลุด
 - **ether2–ether6** อยู่ใน `bridge1` สำหรับฝึก VLAN
 
-## Windows — CHR ใน Docker
+## 🪟 Windows — CHR ใน Docker
 
 ```bash
 docker compose up -d            # COMPOSE_PROFILES=chr ใน .env → start chr-lab + dashboard
@@ -33,7 +33,9 @@ ssh -p 2222 admin@localhost     # รหัสว่าง → ระบบใ�
 - WinBox (Windows) ต่อที่ `127.0.0.1:8291`
 - รีเซ็ต CHR ใหม่หมด: `docker compose down && docker volume rm ai-vibe-infra_chr-disk`
 
-## Mac — UTM
+<a id="mac-utm"></a>
+
+## 🍎 Mac — UTM
 
 1. ดาวน์โหลด **CHR arm64** จาก https://mikrotik.com/download → *Cloud Hosted Router* → `chr-<version>-arm64.img.zip` แล้วแตกไฟล์
 2. UTM → **Create a New Virtual Machine** → **Virtualize** → **Other**
@@ -45,7 +47,7 @@ ssh -p 2222 admin@localhost     # รหัสว่าง → ระบบใ�
 5. ดู IP: `/ip address print` → เช่น `192.168.64.5/24` บน ether1
 6. ใน `.env`: `COMPOSE_PROFILES=` (ว่าง), `MT_HOST=192.168.64.5`
 
-## Baseline (ทุก OS, 10 นาที)
+## 🔐 Baseline (ทุก OS, 10 นาที)
 
 เปิด [lab/chr-baseline.rsc](../lab/chr-baseline.rsc) → copy ทั้งบล็อก `{ ... }` → paste ใน terminal ของ CHR
 ต้องเห็น `baseline OK`
@@ -58,7 +60,7 @@ ssh -p 2222 admin@localhost     # รหัสว่าง → ระบบใ�
 | ether1 ไม่อยู่ใน bridge | เปิด vlan-filtering แล้ว management ไม่หลุด |
 | serial console (Docker attach / UTM window) | ช่องทางกู้คืนเมื่อ IP config พัง |
 
-## ทดสอบการเชื่อมต่อ
+## 🔌 ทดสอบการเชื่อมต่อ
 
 ```bash
 docker compose run --rm tools                     # = python tools/check.py
@@ -71,9 +73,10 @@ docker compose run --rm tools                     # = python tools/check.py
 ```
 แล้ว `docker compose run --rm tools python tools/backup.py` ต้องได้ไฟล์ใน `backups/`
 
-> **ทางลัด:** `alias t='docker compose run --rm tools python'` → `t tools/inventory.py`
+> [!TIP]
+> ⚡ **ทางลัด:** `alias t='docker compose run --rm tools python'` → `t tools/inventory.py`
 
-## Troubleshooting
+## 🩺 Troubleshooting
 
 | อาการ | สาเหตุที่พบบ่อย |
 |---|---|
@@ -84,3 +87,11 @@ docker compose run --rm tools                     # = python tools/check.py
 | `not enough permissions` | user `cline` ถูกออกแบบให้สิทธิ์น้อย — งานที่ต้องใช้สิทธิ์สูง (binary backup, user, reboot) ให้มนุษย์ทำด้วย admin |
 | เข้าได้แค่ก่อนรัน baseline, หลังรันเข้าไม่ได้ (SSL EOF / SSH ถูกตัด) | `mgmtNet` ไม่ครอบ IP ของ client → เข้า console ดู `/user active print` แล้วแก้ `/ip service set www-ssl,ssh,winbox address=...` |
 | ไฟล์ใน `backups/` เป็นของ root | ตั้ง `HOST_UID`/`HOST_GID` ใน `.env` |
+
+---
+
+<div align="center">
+
+[⬅️ 🛠️ M0 Setup](M0-setup.md) · [🏠 หน้าหลัก](../README.md) · [🔍 M2 Read-only ➡️](M2-readonly.md)
+
+</div>

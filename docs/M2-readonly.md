@@ -1,18 +1,18 @@
-# M2 — Read-only Vibe: ให้ AI อ่านและอธิบายอุปกรณ์ (60 นาที)
+# 🔍 M2 — Read-only Vibe: ให้ AI อ่านและอธิบายอุปกรณ์ (60 นาที)
 
-## เป้าหมาย
+## 🎯 เป้าหมาย
 - ใช้ Cline ดึงข้อมูลจาก CHR ผ่าน `tools/inventory.py` แล้วสรุปเป็นภาษาคน
 - ฝึกเขียน prompt ที่ชัด: **บริบท + งาน + รูปแบบผลลัพธ์ + ข้อจำกัด**
 - ให้ AI ต่อยอดเครื่องมือ read-only เอง (vibe coding ฝั่งปลอดภัย)
 
-## 1. ลองด้วยมือก่อน (5 นาที)
+## ✋ 1. ลองด้วยมือก่อน (5 นาที)
 
 ```bash
 docker compose run --rm tools python tools/inventory.py
 docker compose run --rm tools python tools/inventory.py --section bridge --json
 ```
 
-## 2. ให้ AI ทำ (Act mode) — Lab 2.1 รายงานสุขภาพ
+## 🩻 2. ให้ AI ทำ (Act mode) — Lab 2.1 รายงานสุขภาพ
 
 ```
 รัน docker compose run --rm tools python tools/inventory.py --json แล้วเขียนรายงานสุขภาพ CHR เป็นภาษาไทย
@@ -22,16 +22,17 @@ docker compose run --rm tools python tools/inventory.py --section bridge --json
 
 สังเกตว่า Cline: (1) ขออนุมัติรันคำสั่ง (2) อ่านผล JSON (3) สร้างไฟล์ → ให้ตรวจก่อนกด Save
 
-## 3. Lab 2.2 อธิบาย VLAN ปัจจุบัน
+## 🗺️ 3. Lab 2.2 อธิบาย VLAN ปัจจุบัน
 
 ```
 ดู bridge และ VLAN table ของอุปกรณ์ แล้ววาดแผนภาพ ASCII ว่าพอร์ตไหนอยู่ VLAN ไหน
 tagged/untagged อย่างไร และบอกว่าถ้าเปิด vlan-filtering ตอนนี้จะเกิดอะไรขึ้น
 ```
 
-> คำถามท้าย lab: AI ตอบถูกไหม? ตรวจกับ WinBox `Bridge > VLANs` — นี่คือนิสัยสำคัญ: **verify AI ทุกครั้ง**
+> [!TIP]
+> 🧐 คำถามท้าย lab: AI ตอบถูกไหม? ตรวจกับ WinBox `Bridge > VLANs` — นี่คือนิสัยสำคัญ: **verify AI ทุกครั้ง**
 
-## 4. Lab 2.3 Vibe-code เครื่องมือ read-only ใหม่
+## 🧑‍💻 4. Lab 2.3 Vibe-code เครื่องมือ read-only ใหม่
 
 ```
 เพิ่ม section "neighbors" ใน tools/inventory.py ที่อ่าน /ip/neighbor
@@ -43,7 +44,7 @@ tagged/untagged อย่างไร และบอกว่าถ้าเป
 - section `dhcp-leases` จาก `ip/dhcp-server/lease`
 - section `routes` จาก `ip/route` (dst-address, gateway, distance, active)
 
-## 5. สรุป — Prompt pattern ที่ใช้ได้ดีกับ DeepSeek
+## ✍️ 5. สรุป — Prompt pattern ที่ใช้ได้ดีกับ DeepSeek
 
 | องค์ประกอบ | ตัวอย่าง |
 |---|---|
@@ -53,3 +54,11 @@ tagged/untagged อย่างไร และบอกว่าถ้าเป
 | ข้อจำกัด | "ห้ามแก้ config, ใช้ tools/inventory.py เท่านั้น" |
 
 ดูตัวอย่างเพิ่มที่ [prompts/](../prompts/)
+
+---
+
+<div align="center">
+
+[⬅️ 🛰️ M1 CHR Lab](M1-chr-lab.md) · [🏠 หน้าหลัก](../README.md) · [🛡️ M3 Guardrails ➡️](M3-config-guardrails.md)
+
+</div>
