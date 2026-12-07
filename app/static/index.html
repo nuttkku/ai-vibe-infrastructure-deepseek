@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRS Monitor</title>
+<style>
+  :root { --bg:#0f1419; --card:#1a2029; --fg:#e6e6e6; --mut:#8a96a3; --ok:#3fb950; --bad:#f85149; --warn:#d29922; --acc:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, "Noto Sans Thai", sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:14px 20px; display:flex; gap:16px; align-items:baseline; border-bottom:1px solid #2a313c; }
+  header h1 { font-size:18px; margin:0; }
+  #err { color:var(--bad); }
+  main { padding:16px 20px; display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .card { background:var(--card); border-radius:8px; padding:14px 16px; }
+  .card h2 { font-size:13px; color:var(--mut); margin:0 0 10px; text-transform:uppercase; letter-spacing:.04em; }
+  .kpis { display:flex; gap:24px; }
+  .kpi b { display:block; font-size:28px; font-variant-numeric:tabular-nums; }
+  .kpi span { color:var(--mut); font-size:12px; }
+  .ports { display:grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap:6px; }
+  .port { border-radius:6px; padding:6px; text-align:center; background:#232b36; cursor:pointer; border:1px solid transparent; }
+  .port.up { border-color:var(--ok); }
+  .port.sel { outline:2px solid var(--acc); }
+  .port small { display:block; color:var(--mut); font-size:11px; }
+  canvas { width:100%; height:180px; }
+  ul { list-style:none; padding:0; margin:0; max-height:260px; overflow:auto; }
+  li { padding:4px 0; border-bottom:1px solid #2a313c; font-variant-numeric:tabular-nums; }
+  li.bad { color:var(--bad); } li.good { color:var(--ok); }
+  .wide { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<header><h1>CRS Monitor</h1><span id="ident">…</span><span id="ts"></span><span id="err"></span></header>
+<main>
+  <section class="card">
+    <h2>System</h2>
+    <div class="kpis">
+      <div class="kpi"><b id="cpu">–</b><span>CPU %</span></div>
+      <div class="kpi"><b id="temp">–</b><span>Temp °C</span></div>
+      <div class="kpi"><b id="up">–</b><span>ports up</span></div>
+    </div>
+  </section>
+  <section class="card"><h2>Alerts</h2><ul id="alerts"></ul></section>
+  <section class="card wide"><h2>Ports (คลิกเพื่อดูกราฟ)</h2><div class="ports" id="ports"></div></section>
+  <section class="card wide"><h2 id="chartTitle">Throughput</h2><canvas id="chart"></canvas></section>
+</main>
+<script>
+let selected = null;
+const fmt = b => b >= 1e9 ? (b/1e9).toFixed(2)+'G' : b >= 1e6 ? (b/1e6).toFixed(1)+'M' : b >= 1e3 ? (b/1e3).toFixed(0)+'k' : String(b);
+
+async function j(url) { const r = await fetch(url); return r.json(); }
+
+async function refresh() {
+  const d = await j('/api/latest');
+  document.getElementById('ident').textContent = d.identity || '';
+  document.getElementById('err').textContent = d.error ? '⚠ ' + d.error : '';
+  const s = d.snapshot; if (!s) return;
+  document.getElementById('ts').textContent = s.ts;
+  document.getElementById('cpu').textContent = s.cpu;
+  document.getElementById('temp').textContent = s.temp ?? '–';
+  document.getElementById('up').textContent = s.ports.filter(p => p.running).length + '/' + s.ports.length;
+  if (!selected && s.ports.length) selected = (s.ports.find(p => p.running) || s.ports[0]).name;
+  document.getElementById('ports').innerHTML = s.ports.map(p =>
+    `<div class="port ${p.running ? 'up' : ''} ${p.name === selected ? 'sel' : ''}" data-p="${p.name}">
+       ${p.name}<small>${p.running ? '↓' + fmt(p.rx_bps) + ' ↑' + fmt(p.tx_bps) : 'down'}</small>
+       <small>${p.util != null ? p.util + '%' : p.rate || ''}</small></div>`).join('');
+  const al = await j('/api/alerts');
+  document.getElementById('alerts').innerHTML = al.slice(0, 50).map(a =>
+    `<li class="${/^link up/.test(a.msg) ? 'good' : 'bad'}">${a.ts.slice(11)} ${a.msg}</li>`).join('') || '<li>ไม่มี alert</li>';
+  drawChart(await j('/api/history?port=' + encodeURIComponent(selected)));
+}
+
+function drawChart(rows) {
+  const c = document.getElementById('chart'), dpr = devicePixelRatio || 1;
+  c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const W = c.clientWidth, H = c.clientHeight, pad = 40;
+  document.getElementById('chartTitle').textContent = 'Throughput — ' + selected + ' (bps, rx=ฟ้า tx=เขียว)';
+  rows = rows.filter(r => r.rx_bps != null);
+  if (rows.length < 2) return;
+  const max = Math.max(1, ...rows.map(r => Math.max(r.rx_bps, r.tx_bps)));
+  g.strokeStyle = '#2a313c'; g.fillStyle = '#8a96a3'; g.font = '11px system-ui';
+  for (let i = 0; i <= 4; i++) {
+    const y = pad/2 + (H - pad) * i / 4;
+    g.beginPath(); g.moveTo(pad, y); g.lineTo(W, y); g.stroke();
+    g.fillText(fmt(max * (1 - i/4)), 2, y + 4);
+  }
+  const line = (key, color) => {
+    g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
+    rows.forEach((r, i) => {
+      const x = pad + (W - pad) * i / (rows.length - 1), y = pad/2 + (H - pad) * (1 - r[key] / max);
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    });
+    g.stroke();
+  };
+  line('rx_bps', '#58a6ff'); line('tx_bps', '#3fb950');
+}
+
+document.getElementById('ports').addEventListener('click', e => {
+  const el = e.target.closest('.port'); if (el) { selected = el.dataset.p; refresh(); }
+});
+refresh(); setInterval(refresh, 5000);
+</script>
+</body>
+</html>

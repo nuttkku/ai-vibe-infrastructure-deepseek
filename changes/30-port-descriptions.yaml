@@ -1,0 +1,9 @@
+# ตัวอย่างง่ายสุด (warm-up M3): ตั้ง comment ให้พอร์ต — ไม่มีความเสี่ยง
+description: Label lab ports
+changes:
+  - path: interface/ethernet
+    match: {name: ether2}
+    set:   {comment: "TRUNK to upstream"}
+  - path: interface/ethernet
+    match: {name: ether3}
+    set:   {comment: "PC lab-1 (VLAN10)"}

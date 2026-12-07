@@ -1,0 +1,20 @@
+# ตัวอย่างจาก Lab M3: สร้าง VLAN 10 (users) และ 20 (iot) บน bridge1
+#   ether2 = trunk (tagged), ether3-4 = access VLAN 10, ether5 = access VLAN 20
+# ขั้นตอนนี้ยังไม่เปิด vlan-filtering (ปลอดภัย) — ดู 20-enable-vlan-filtering.yaml
+description: VLAN 10 users / VLAN 20 iot - access + trunk ports
+changes:
+  - path: interface/bridge/vlan
+    match: {bridge: bridge1, vlan-ids: "10"}
+    set:   {tagged: "bridge1,ether2", untagged: "ether3,ether4", comment: "users"}
+  - path: interface/bridge/vlan
+    match: {bridge: bridge1, vlan-ids: "20"}
+    set:   {tagged: "bridge1,ether2", untagged: "ether5", comment: "iot"}
+  - path: interface/bridge/port
+    match: {interface: ether3}
+    set:   {pvid: "10"}
+  - path: interface/bridge/port
+    match: {interface: ether4}
+    set:   {pvid: "10"}
+  - path: interface/bridge/port
+    match: {interface: ether5}
+    set:   {pvid: "20"}
