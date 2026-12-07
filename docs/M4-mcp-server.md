@@ -1,11 +1,11 @@
-# M4 — MCP Server: ให้ Cline คุย CRS ด้วย tool โดยตรง (60 นาที)
+# M4 — MCP Server: ให้ Cline คุย CHR ด้วย tool โดยตรง (60 นาที)
 
 ## ทำไมต้อง MCP
 ใน M2–M3 Cline ต้อง "รันคำสั่ง shell แล้วอ่านข้อความ" — ใช้ token มากและควบคุมยาก
 **MCP (Model Context Protocol)** ให้เรานิยาม *tool* ที่มีชื่อ, คำอธิบาย, พารามิเตอร์ชัดเจน → AI เรียกได้ตรง และเรากำหนดได้ว่า tool ไหน auto-approve
 
 ```
-Cline ──stdio──▶ mcp_server/mikrotik_mcp.py ──▶ tools/apply.py (guardrails) ──REST──▶ CRS
+Cline ──stdio──▶ mcp_server/mikrotik_mcp.py ──▶ tools/apply.py (guardrails) ──REST──▶ CHR
 ```
 
 | Tool | ประเภท | auto-approve? |
@@ -21,26 +21,34 @@ Cline ──stdio──▶ mcp_server/mikrotik_mcp.py ──▶ tools/apply.py (
 
 Cline → ไอคอน **MCP Servers** → Installed → **Configure MCP Servers** → แก้ `cline_mcp_settings.json`:
 
+MCP server รันใน container `tools` เดียวกับ M2–M3 — Cline สั่ง `docker compose run` แล้วคุยผ่าน stdin/stdout (`-T` = ไม่ใช้ TTY ซึ่งจำเป็นสำหรับ stdio)
+
 ```json
 {
   "mcpServers": {
     "mikrotik": {
-      "command": "C:/path/to/ai-vibe-infrastructure-deepseek/.venv/Scripts/python.exe",
-      "args": ["C:/path/to/ai-vibe-infrastructure-deepseek/mcp_server/mikrotik_mcp.py"],
+      "command": "docker",
+      "args": [
+        "compose", "-f", "/home/<you>/ai-vibe-infrastructure-deepseek/compose.yaml",
+        "run", "--rm", "-T", "tools", "python", "mcp_server/mikrotik_mcp.py"
+      ],
       "disabled": false,
       "autoApprove": ["get_system", "get_interfaces", "get_bridge_vlans", "get_log"]
     }
   }
 }
 ```
-(macOS/Linux: `.venv/bin/python`)
+- Windows: path เป็น path **ใน WSL** (`/home/<you>/...`) เพราะ VS Code + Cline รันใน WSL
+- Mac: `/Users/<you>/ai-vibe-infrastructure-deepseek/compose.yaml`
+- ต้อง `docker compose build tools` ไว้ก่อน — ถ้า build ตอน Cline เปิด server ข้อความ build จะปน stdout แล้ว MCP เชื่อมไม่ติด
+- Server ขึ้นสถานะแดง: ดู error ในหน้า MCP Servers หรือทดสอบมือ `docker compose run --rm -T tools python mcp_server/mikrotik_mcp.py` (ต้องค้างรอ input = ปกติ, `Ctrl-C` ออก)
 
 ต้องเห็น `mikrotik` สถานะเขียว และรายการ tool 7 ตัว
 
 ## 2. Lab 4.1 — ถามแบบธรรมชาติ (10 นาที)
 
 ```
-ตอนนี้อุณหภูมิ CRS เท่าไหร่ และพอร์ตไหนบ้างที่ running อยู่
+ตอนนี้ CHR ใช้ CPU/RAM เท่าไหร่ uptime เท่าไหร่ และพอร์ตไหนบ้างที่ running อยู่
 ```
 สังเกต: Cline เรียก `get_system` / `get_interfaces` ตรง ๆ ไม่ต้องรัน shell → เร็วและถูกกว่า
 

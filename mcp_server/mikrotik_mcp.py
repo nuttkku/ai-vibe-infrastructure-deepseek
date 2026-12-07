@@ -1,4 +1,4 @@
-"""M4: MCP server (mcp Python SDK 2.x MCPServer) exposing the CRS to Cline as tools.
+"""M4: MCP server (mcp Python SDK 2.x MCPServer) exposing the CHR to Cline as tools.
 
 Read-only tools run freely. Change tools reuse tools/apply.py, so the same
 guardrails apply, and 'apply_change' only works with a plan_token returned by
@@ -31,7 +31,7 @@ from backup import snapshot  # noqa: E402
 from inventory import collect  # noqa: E402
 from mikrotik import ROOT, MikroTik  # noqa: E402
 
-mcp = MCPServer("mikrotik-crs")
+mcp = MCPServer("mikrotik-chr")
 _mt: MikroTik | None = None
 _pending: dict[str, str] = {}  # plan_token -> yaml text
 
@@ -122,7 +122,7 @@ def apply_change(plan_token: str, acknowledge_risky: bool = False) -> dict:
         ok = engine.verify(mt(), changes)
     del _pending[plan_token]
     return {"log": buf.getvalue(), "verified": ok, "backup": str(bk.relative_to(ROOT)),
-            "undo": f"python tools/apply.py --undo {jp.relative_to(ROOT)} --yes"}
+            "undo": f"docker compose run --rm tools python tools/apply.py --undo {jp.relative_to(ROOT)} --yes"}
 
 
 if __name__ == "__main__":

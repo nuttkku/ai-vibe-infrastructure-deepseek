@@ -27,9 +27,11 @@ def collect(mt: MikroTik, sections: list[str]) -> dict:
             "hdd_free_mib": int(r.get("free-hdd-space", 0)) // 2**20,
         }
     if "health" in sections:
-        # CRS reports temperature / voltage / fan / psu here; fields vary by model
+        # hardware sensors (temperature, PSU, fan); CHR usually returns none
         try:
-            out["health"] = {h["name"]: f"{h['value']}{h.get('type', '')}" for h in mt.get("system/health")}
+            rows = mt.get("system/health")  # list of sensors; CHR returns a status dict instead
+            out["health"] = ({h["name"]: f"{h['value']}{h.get('type', '')}" for h in rows}
+                             if isinstance(rows, list) else {})
         except MikroTikError:
             out["health"] = {}
     if "interfaces" in sections:

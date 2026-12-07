@@ -95,8 +95,12 @@ class MikroTik:
 
     def export(self) -> str:
         """Return `/export` output as text (RouterOS 7.x /execute as-string)."""
-        res = self.cmd("execute", {"script": "/export terse show-sensitive=no", "as-string": ""})
-        return res.get("ret", "") if isinstance(res, dict) else str(res)
+        # sensitive values (passwords, keys) are hidden unless `show-sensitive` is given
+        res = self.cmd("execute", {"script": "/export terse", "as-string": ""})
+        text = (res.get("ret", "") if isinstance(res, dict) else str(res)).replace("\r\n", "\n")
+        if not text.startswith("#"):  # script errors come back as plain text, not HTTP errors
+            raise MikroTikError(f"export failed: {text[:200]}")
+        return text
 
     def identity(self) -> str:
         return self.get("system/identity").get("name", "?")

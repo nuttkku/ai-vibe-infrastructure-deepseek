@@ -1,7 +1,7 @@
 # M3 — Config with Guardrails: VLAN ด้วย AI (75 นาที)
 
 ## เป้าหมาย
-ให้ AI ตั้งค่า VLAN บน CRS ผ่าน workflow ที่ปลอดภัย:
+ให้ AI ตั้งค่า VLAN บน CHR ผ่าน workflow ที่ปลอดภัย:
 
 ```
  Intent ─▶ Inventory ─▶ Change file ─▶ Dry-run plan ─▶ คนอนุมัติ ─▶ Backup ─▶ Apply ─▶ Verify
@@ -24,10 +24,10 @@
 
 ## 2. Warm-up (10 นาที) — label พอร์ต
 
-```powershell
-python tools/apply.py changes/30-port-descriptions.yaml         # ดู plan
-python tools/apply.py changes/30-port-descriptions.yaml --yes   # apply
-python tools/apply.py changes/30-port-descriptions.yaml         # รอบสอง → "Nothing to do" (idempotent)
+```bash
+docker compose run --rm tools python tools/apply.py changes/30-port-descriptions.yaml         # ดู plan
+docker compose run --rm tools python tools/apply.py changes/30-port-descriptions.yaml --yes   # apply
+docker compose run --rm tools python tools/apply.py changes/30-port-descriptions.yaml         # รอบสอง → "Nothing to do" (idempotent)
 ```
 
 ## 3. Lab 3.1 — ให้ AI ออกแบบ VLAN (25 นาที)
@@ -49,13 +49,16 @@ Cline **Plan mode**:
 
 ใช้ไฟล์ที่ AI สร้าง (ตัวอย่างชื่อ `11-...`, `21-...`) หรือใช้เฉลย `10-...`, `20-...` แทนได้
 
-```powershell
-python tools/apply.py changes/11-vlan-users.yaml --yes
-python tools/apply.py changes/21-enable-vlan-filtering.yaml --yes --i-have-console
-python tools/inventory.py --section bridge
+```bash
+docker compose run --rm tools python tools/apply.py changes/11-vlan-users.yaml --yes
+docker compose run --rm tools python tools/apply.py changes/21-enable-vlan-filtering.yaml --yes --i-have-console
+docker compose run --rm tools python tools/inventory.py --section bridge
 ```
 
-ทดสอบจริง: ต่อ notebook 2 เครื่องที่ ether3 และ ether5 → ping กันต้อง **ไม่ได้** (ต่าง VLAN), ether3 ↔ ether4 ต้องได้
+ตรวจผล: ใน CHR (`ssh -p 2222 admin@localhost` หรือ console UTM) รัน `/interface bridge vlan print` — คอลัมน์ `current-tagged` / `current-untagged` ต้องตรงกับแผน
+แล้วถาม Cline ให้เทียบผล inventory กับ change file อีกรอบ (AI ต้องตรวจผลงานตัวเองได้)
+
+> CHR ใน lab ไม่มีเครื่องปลายทางต่อจริง จึงทดสอบด้วยการอ่าน state — เมื่อนำไปใช้กับ CRS/switch จริงให้ทดสอบ ping ข้าม VLAN เพิ่ม
 
 ## 5. Lab 3.3 — ทำพังโดยตั้งใจ แล้ว rollback (15 นาที)
 
@@ -63,11 +66,11 @@ python tools/inventory.py --section bridge
 เปลี่ยน ether4 ไปอยู่ VLAN 20 ด้วย
 ```
 apply แล้วทดสอบ → จากนั้นย้อนกลับ:
-```powershell
+```bash
 dir journal
-python tools/apply.py --undo journal/<ไฟล์ล่าสุด>.json         # ดูก่อน
-python tools/apply.py --undo journal/<ไฟล์ล่าสุด>.json --yes
-python tools/backup.py --diff backups/<ก่อน>.rsc backups/<หลัง>.rsc
+docker compose run --rm tools python tools/apply.py --undo journal/<ไฟล์ล่าสุด>.json         # ดูก่อน
+docker compose run --rm tools python tools/apply.py --undo journal/<ไฟล์ล่าสุด>.json --yes
+docker compose run --rm tools python tools/backup.py --diff backups/<ก่อน>.rsc backups/<หลัง>.rsc
 ```
 
 ## คำถามชวนคิด

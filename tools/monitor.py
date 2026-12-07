@@ -1,4 +1,4 @@
-"""M5: poll the CRS every N seconds, compute per-interface throughput, check thresholds,
+"""M5: poll the CHR every N seconds, compute per-interface throughput, check thresholds,
 append to data/metrics.csv and print alerts.
 
     python tools/monitor.py                 # every 10 s
@@ -54,7 +54,8 @@ class Poller:
         res = self.mt.get("system/resource")
         health = {}
         try:
-            health = {h["name"]: h["value"] for h in self.mt.get("system/health")}
+            rows = self.mt.get("system/health")  # list of sensors; CHR returns a status dict instead
+            health = {h["name"]: h["value"] for h in rows} if isinstance(rows, list) else {}
         except MikroTikError:
             pass
         temp = next((float(v) for k, v in health.items() if "temperature" in k), None)
@@ -76,8 +77,9 @@ class Poller:
             util = round(100 * max(rx_bps, tx_bps) / speed, 1) if speed and running else None
             snap["ports"].append({"name": name, "running": running, "rx_bps": round(rx_bps),
                                   "tx_bps": round(tx_bps), "util": util, "rate": self.rates.get(name, "")})
-            if self.was_running.get(name) and not running and i.get("disabled") != "true":
-                snap["alerts"].append(f"LINK DOWN {name}")
+            if self.was_running.get(name) and not running:
+                kind = "PORT DISABLED" if i.get("disabled") == "true" else "LINK DOWN"
+                snap["alerts"].append(f"{kind} {name}")
             if self.was_running.get(name) is False and running:
                 snap["alerts"].append(f"link up {name}")
             if util is not None and util >= THRESH["util"]:

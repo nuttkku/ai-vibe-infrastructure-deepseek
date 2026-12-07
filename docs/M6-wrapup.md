@@ -2,7 +2,7 @@
 
 ## สิ่งที่ได้ทำวันนี้
 1. ตั้ง Cline + DeepSeek และกฎ `.clinerules`
-2. เปิด REST API บน CRS แบบจำกัดสิทธิ์
+2. บูต MikroTik CHR ใน Docker/UTM และเปิด REST API แบบจำกัดสิทธิ์
 3. ให้ AI อ่าน/อธิบายอุปกรณ์ และสร้างเครื่องมือ read-only
 4. ตั้ง VLAN ผ่าน workflow plan → approve → apply → verify → undo
 5. สร้าง MCP server ให้ AI เรียก tool ตรง
@@ -20,6 +20,7 @@
 | ค่าใช้จ่าย | ดู $ ต่อ task ใน Cline; ใช้ `deepseek-chat` เป็นหลัก, MCP ช่วยลด token เมื่อเทียบกับ parse ผล shell |
 
 ## เส้นทางต่อยอด
+- นำ workflow เดียวกันไปใช้กับ CRS/router จริง: เปลี่ยน `MT_HOST`, ทดสอบบน CHR ก่อนทุกครั้ง
 - ย้าย change file เข้า CI: PR → dry-run อัตโนมัติ → approve → apply
 - รองรับหลายอุปกรณ์ (inventory file) + Ansible `community.routeros`
 - เก็บ metrics ลง Prometheus/InfluxDB + Grafana

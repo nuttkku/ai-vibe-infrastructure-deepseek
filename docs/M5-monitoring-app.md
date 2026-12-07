@@ -4,26 +4,31 @@
 ต่อยอดจากการ "สั่ง" อุปกรณ์ ไปเป็น "แอปพลิเคชัน" ที่คนอื่นใช้ได้: poller + API + dashboard + alert
 
 ```
-CRS ──REST──▶ Poller (tools/monitor.py) ──▶ FastAPI (app/main.py) ──JSON──▶ Browser (app/static/index.html)
+CHR ──REST──▶ Poller (tools/monitor.py) ──▶ FastAPI (app/main.py) ──JSON──▶ Browser (app/static/index.html)
                      │
                      └─▶ data/metrics.csv  (เก็บย้อนหลัง)
 ```
 
 ## 1. Poller แบบ CLI (10 นาที)
 
-```powershell
-python tools/monitor.py --interval 5
+```bash
+docker compose run --rm tools python tools/monitor.py --interval 5
 ```
 - คำนวณ bps จากผลต่าง `rx-byte`/`tx-byte` ระหว่าง 2 รอบ
 - util % = bps / ความเร็ว link ที่ negotiate ได้ (`interface/ethernet/monitor` → `rate`)
 - alert: LINK DOWN, HIGH CPU, HIGH TEMP, HIGH UTIL (ค่า threshold ใน `.env`)
 
-ทดสอบ: ถอดสาย ether3 → ต้องเห็น `ALERT: LINK DOWN ether3`
+ทดสอบ (มนุษย์ทำเองใน CHR terminal ไม่ใช่ AI): `/interface ethernet disable ether3` → ต้องเห็น `ALERT: PORT DISABLED ether3` แล้ว `enable` กลับ → `link up ether3`
+
+Windows bonus — จำลองสายหลุดจริงผ่าน QEMU monitor: `docker attach chr-lab` → กด `Ctrl-A` แล้ว `c` → `set_link lan3 off` (ether3) → ต้องเห็น `LINK DOWN ether3` → `set_link lan3 on` → `Ctrl-A c` กลับ console
+
+> CHR แบบไม่มี license จำกัด 1 Mbps ต่อ interface และไม่มี sensor อุณหภูมิ และ virtio NIC ไม่รายงาน link rate — temp และ util % จะว่าง เป็นเรื่องปกติ (บน CRS/router จริงจะมีค่า)
 
 ## 2. Dashboard อ้างอิง (5 นาที)
 
-```powershell
-uvicorn app.main:app --reload --port 8000
+```bash
+docker compose up -d dashboard      # รันอยู่แล้วถ้าเคย docker compose up -d
+docker compose logs -f dashboard
 ```
 เปิด http://localhost:8000 — KPI, port grid (คลิกเลือกพอร์ต), กราฟ throughput, alert list
 

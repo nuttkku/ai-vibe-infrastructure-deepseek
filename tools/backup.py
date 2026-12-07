@@ -1,5 +1,8 @@
-"""M3: snapshot the running config to backups/<identity>-<timestamp>.rsc (local) and
-create a binary backup on the device. Run before every change.
+"""M3: snapshot the running config (`/export`) to backups/<identity>-<timestamp>.rsc.
+apply.py runs this automatically before every change.
+
+No binary /system/backup: it needs near-admin policies that the least-privilege
+AI user must not have. The instructor can take one as admin if wanted.
 
     python tools/backup.py
     python tools/backup.py --diff backups/a.rsc backups/b.rsc
@@ -23,8 +26,6 @@ def snapshot(mt: MikroTik, tag: str = "") -> Path:
     name = f"{mt.identity()}-{ts}{'-' + tag if tag else ''}"
     path = BACKUP_DIR / f"{name}.rsc"
     path.write_text(mt.export(), encoding="utf-8")
-    # binary backup stays on the device's flash: /file -> <name>.backup
-    mt.cmd("system/backup/save", {"name": name, "dont-encrypt": "yes"})
     return path
 
 
@@ -49,7 +50,7 @@ def main() -> int:
     except MikroTikError as e:
         print(f"[FAIL] {e}", file=sys.stderr)
         return 1
-    print(f"[OK] export saved: {p.relative_to(ROOT)} (binary .backup saved on device)")
+    print(f"[OK] export saved: {p.relative_to(ROOT)} ")
     return 0
 
 

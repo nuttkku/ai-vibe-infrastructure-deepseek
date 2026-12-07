@@ -1,4 +1,4 @@
-"""M3: the ONLY way configuration changes reach the CRS in this workshop.
+"""M3: the ONLY way configuration changes reach the CHR in this workshop.
 
 AI (Cline) writes a declarative change file in changes/*.yaml; this tool
   1. validates it against guardrails (path allowlist, protected mgmt port, risky ops)

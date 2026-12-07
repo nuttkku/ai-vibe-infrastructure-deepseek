@@ -4,8 +4,8 @@
 
 ## Read-only
 ```
-สรุปสุขภาพ CRS เป็นตาราง (CPU, RAM, temp, พอร์ต UP/DOWN) และชี้จุดผิดปกติไม่เกิน 3 ข้อ
-ใช้ python tools/inventory.py --json เท่านั้น
+สรุปสุขภาพ CHR เป็นตาราง (CPU, RAM, temp, พอร์ต UP/DOWN) และชี้จุดผิดปกติไม่เกิน 3 ข้อ
+ใช้ docker compose run --rm tools python tools/inventory.py --json เท่านั้น
 ```
 ```
 พอร์ตไหนมี link-downs มากกว่า [5] ครั้ง? สาเหตุที่เป็นไปได้มีอะไรบ้าง (สาย, auto-negotiation, อุปกรณ์ปลายทาง)
@@ -28,7 +28,7 @@ plan ล่าสุดมีบรรทัด RISKY — อธิบายว�
 
 ## Troubleshoot
 ```
-ping จาก [ether3] ไป [ether4] ไม่ได้ ช่วยไล่ตรวจ bridge port, pvid, VLAN table และ hw-offload
+ping จาก [ether3] ไป [ether4] ไม่ได้ ช่วยไล่ตรวจ bridge port, pvid, frame-types และ VLAN table
 บอกขั้นตอนตรวจทีละข้อ ใช้เฉพาะคำสั่ง read-only
 ```
 

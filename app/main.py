@@ -1,6 +1,6 @@
 """M5: reference monitoring app — Infrastructure -> Application.
 
-A background task polls the CRS (reusing tools/monitor.Poller); the browser
+A background task polls the CHR (reusing tools/monitor.Poller); the browser
 gets the latest snapshot and history from a small JSON API.
 
     uvicorn app.main:app --reload --port 8000      (run from repo root)
@@ -43,6 +43,8 @@ async def poll_loop() -> None:
             state["error"] = None
         except MikroTikError as e:
             state["error"] = str(e)
+        except Exception as e:  # never let the background poller die silently
+            state["error"] = f"{type(e).__name__}: {e}"
         await asyncio.sleep(INTERVAL)
 
 
@@ -53,7 +55,7 @@ async def lifespan(_: FastAPI):
     task.cancel()
 
 
-app = FastAPI(title="CRS Monitor", lifespan=lifespan)
+app = FastAPI(title="CHR Monitor", lifespan=lifespan)
 
 
 @app.get("/")

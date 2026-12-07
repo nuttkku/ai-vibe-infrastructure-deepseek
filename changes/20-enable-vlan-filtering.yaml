@@ -1,6 +1,6 @@
 # RISKY: เปิด vlan-filtering บน bridge1 — ต้องใช้ --i-have-console
 # (ether1/mgmt ไม่ได้อยู่ใน bridge จึงไม่หลุด แต่ต้องตรวจ plan ทุกครั้ง)
-description: Enable VLAN filtering on bridge1 (hardware offloaded on CRS3xx)
+description: Enable VLAN filtering on bridge1
 changes:
   - path: interface/bridge
     match: {name: bridge1}
